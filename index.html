@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5c4a">
+<title>口コミ作成サポート｜いがり歯科・矯正歯科クリニック</title>
+<meta name="description" content="本日の診療内容を選ぶだけで、Googleマップの口コミ文の下書きを作成できます。">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent:#0284c7;
+  --accent-deep:#075985;
+  --accent-soft:#38bdf8;
+  --bg:#f0f9ff;
+  --bg-deep:#e0f2fe;
+  --ink:#10313f;
+  --ink-soft:#4c6675;
+  --ink-faint:#8aa2b0;
+  --line:#d8e9f4;
+  --gold:#e0a92e;
+  --gold-soft:#f8dfa8;
+  --white:#fff;
+  --ok:#16805b;
+  --shadow:0 16px 40px -24px rgba(12,74,110,.35);
+  --radius:20px;
+  --max:520px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;color:var(--ink);
+  background:
+    radial-gradient(1200px 520px at 50% -14%, #dff2fe 0%, rgba(223,242,254,0) 62%),
+    radial-gradient(900px 400px at 110% 30%, #eef8ff 0%, rgba(238,248,255,0) 60%),
+    var(--bg);
+  font-family:"Zen Kaku Gothic New",-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;
+  font-size:16px;line-height:1.75;letter-spacing:.01em;
+  text-wrap:pretty;-webkit-font-smoothing:antialiased;
+  padding-bottom:calc(24px + env(safe-area-inset-bottom));
+}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- shell ---------- */
+.app{max-width:var(--max);margin:0 auto;padding:0 16px}
+.app{position:relative}
+.app > .top,.app > main,.app > footer{position:relative;z-index:1}
+.deco{position:absolute;top:0;left:0;right:0;height:76px;overflow:hidden;pointer-events:none;z-index:0}
+.deco span{position:absolute;display:block}
+.deco svg{display:block;width:100%;height:100%;fill:var(--gold)}
+.deco .s1{width:10px;height:10px;top:6px;right:9px;opacity:.6}
+.h1-star{width:15px;height:15px;margin-left:8px;vertical-align:2px;fill:var(--gold)}
+.cta .spark{stroke:var(--gold-soft)}
+.result-card h2 .dot{background:var(--gold);border-radius:2px;transform:rotate(45deg)}
+@media (prefers-reduced-motion:no-preference){
+  .deco .s1,.deco .s4{animation:twinkle 4.5s ease-in-out infinite}
+  .deco .s2{animation:twinkle 6s ease-in-out infinite .8s}
+  @keyframes twinkle{0%,100%{opacity:.35;transform:scale(.92)}50%{opacity:.95;transform:scale(1.06)}}
+}
+
+.top{
+  position:sticky;top:0;z-index:20;
+  background:#f4fbff;
+  border-bottom:1px solid var(--line);
+  padding:calc(10px + env(safe-area-inset-top)) 0 10px;
+}
+.top .inner{max-width:var(--max);margin:0 auto;padding:0 16px}
+.clinic{font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--accent-deep)}
+.top h1{font-size:17px;font-weight:900;letter-spacing:.02em;line-height:1.4;margin-top:2px}
+.progress{display:flex;gap:6px;margin-top:10px}
+.progress i{
+  flex:1;height:4px;border-radius:99px;background:var(--bg-deep);
+  transition:background .35s ease;
+}
+.progress i.on{background:var(--accent)}
+
+.lead{
+  font-size:13.5px;color:var(--ink-soft);padding:16px 2px 4px;
+}
+
+/* ---------- cards / steps ---------- */
+.step{
+  background:var(--white);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 16px 20px;margin-top:14px;box-shadow:var(--shadow);
+  transition:opacity .3s ease,border-color .3s ease;
+}
+.step.is-locked{opacity:.42;pointer-events:none}
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.step-no{
+  flex:none;width:26px;height:26px;border-radius:9px;background:var(--bg);
+  color:var(--accent-deep);font-size:13px;font-weight:900;display:grid;place-items:center;
+}
+.step h2{font-size:16px;font-weight:900;letter-spacing:.02em}
+.step .hint{font-size:12px;color:var(--ink-faint);margin:0 0 12px 36px}
+.req{font-size:10.5px;font-weight:700;color:var(--accent-deep);background:var(--bg);
+  border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+
+/* ---------- chips ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{
+  display:flex;align-items:center;gap:9px;
+  min-height:52px;padding:12px 16px;border-radius:14px;
+  background:var(--white);border:1.5px solid var(--line);
+  font-size:14.5px;font-weight:500;text-align:left;line-height:1.45;
+  transition:transform .12s ease,background .2s,border-color .2s;
+}
+.chip:active{transform:scale(.985)}
+.chip .box{
+  flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid #bfdcee;
+  display:grid;place-items:center;background:#fff;transition:.2s;
+}
+.chip .box svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:.15s}
+.chip[aria-pressed="true"]{
+  background:var(--bg-deep);border-color:var(--accent);box-shadow:0 6px 16px -12px rgba(2,132,199,.5);
+}
+.chip[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent)}
+.chip[aria-pressed="true"] .box svg{opacity:1}
+.chip .full{display:block}
+
+/* 単一選択は丸、複数選択は四角 */
+#visitChips .chip .box{border-radius:50%}
+
+/* ---------- textarea ---------- */
+.field{position:relative;margin-top:2px}
+textarea{
+  width:100%;min-height:96px;resize:vertical;padding:13px 14px;
+  border-radius:14px;border:1.5px solid var(--line);background:#fbfdff;
+  font:inherit;font-size:16px;line-height:1.7;color:var(--ink);
+}
+textarea::placeholder{color:#a3bfd0}
+textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(2,132,199,.14)}
+.counter{text-align:right;font-size:11.5px;color:var(--ink-faint);margin-top:4px}
+
+/* ---------- buttons ---------- */
+.cta{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;min-height:56px;padding:14px 20px;border:0;border-radius:16px;
+  background:var(--accent);color:#fff;font-size:16px;font-weight:900;letter-spacing:.02em;
+  white-space:nowrap;
+  box-shadow:0 14px 28px -16px rgba(2,132,199,.5);
+  transition:transform .12s ease,background .2s,opacity .2s;
+}
+.cta:active{transform:translateY(1px) scale(.995)}
+.cta:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
+.cta.secondary{
+  background:#fff;color:var(--accent-deep);border:1.5px solid var(--line);box-shadow:none;
+}
+.cta svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cta-wrap{padding:20px 0 4px}
+.micro{font-size:11.5px;color:var(--ink-faint);text-align:center;margin-top:10px;line-height:1.7}
+
+/* ---------- result ---------- */
+.result-card{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 16px;margin-top:14px;box-shadow:var(--shadow);
+}
+.result-card h2{font-size:16px;font-weight:900;display:flex;align-items:center;gap:8px}
+.result-card h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.result-card .note{font-size:12px;color:var(--ink-soft);margin-top:6px}
+#reviewText{min-height:168px;margin-top:12px;font-size:15.5px;background:#fbfdff}
+.confirm{
+  display:flex;gap:10px;align-items:flex-start;margin-top:12px;
+  background:var(--bg);border-radius:12px;padding:12px;font-size:12.5px;line-height:1.6;color:#3f5c6b;
+}
+.confirm input{
+  appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;margin:0;
+  border:1.5px solid #bfdcee;border-radius:6px;background:#fff;position:relative;
+}
+.confirm input:checked{background:var(--accent);border-color:var(--accent)}
+.confirm input:checked::after{
+  content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;
+  border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);
+}
+.result-actions{display:grid;gap:9px;margin-top:14px}
+.loading{display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px;color:var(--ink-soft);padding:12px 0}
+.spinner{
+  width:18px;height:18px;border-radius:50%;border:2.5px solid var(--bg-deep);
+  border-top-color:var(--accent);animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+footer{padding:26px 4px 10px;font-size:11px;color:var(--ink-faint);line-height:1.8;text-align:center}
+footer{position:relative}
+.foot-stars{position:absolute;inset:0;pointer-events:none}
+.foot-stars span{position:absolute;display:block;width:9px;height:9px}
+.foot-stars svg{display:block;width:100%;height:100%;fill:var(--gold);opacity:.45}
+.foot-stars .f1{top:34px;left:10px}
+.foot-stars .f2{top:34px;right:12px;width:7px;height:7px}
+footer b{display:block;color:var(--ink-soft);font-weight:700;margin-bottom:4px}
+
+/* ---------- toast ---------- */
+#toast{
+  position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:50;
+  transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:#10313f;color:#fff;font-size:13px;font-weight:500;
+  padding:11px 18px;border-radius:999px;max-width:calc(100vw - 40px);text-align:center;
+  transition:opacity .25s ease,transform .25s ease;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- demo banner ---------- */
+.demo-bar{
+  background:#eaf5fc;border:1px solid #bcdcee;color:#22556b;
+  font-size:11.5px;line-height:1.6;border-radius:10px;padding:8px 12px;margin-top:14px;
+}
+[hidden]{display:none !important}
+.reveal{animation:rise .45s cubic-bezier(.2,.8,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .reveal{animation:none}
+  *{transition:none !important}
+}
+@media (min-width:640px){
+  body{padding-top:18px}
+  .app{padding:0 20px}
+  .top{position:static;border:0;background:transparent;backdrop-filter:none;padding-top:0}
+  .step{padding:22px 22px 24px}
+  .result-card{padding:24px 22px}
+}
+
+/* ============================================================
+   テーマ（プレミアム：深緑 × 水色 × 紺文字 × 金）
+   ※配色を変えるときはこのブロックだけ触ればOK
+   ============================================================ */
+/* ===== 案D: プレミアム（緑 × 紺 × 水色 × 金） ===== */
+:root{
+  --bg:#f2fafb; --bg-deep:#e3f2ef;
+  --accent:#0f5c4a; --accent-deep:#0a4436;
+  --ink:#173a4a; --ink-soft:#4a6076; --ink-faint:#7e95a6;
+  --line:#d9e8ea;
+  --gold:#c9a227; --gold-soft:#e9cf8f;
+  --white:#ffffff;
+}
+body{
+  background:
+    radial-gradient(820px 460px at 106% -10%, #e2f3ee 0%, rgba(226,243,238,0) 62%),
+    radial-gradient(760px 480px at -10% 8%, #e6f4fb 0%, rgba(230,244,251,0) 60%),
+    radial-gradient(700px 520px at 50% 108%, #eaf6f2 0%, rgba(234,246,242,0) 58%),
+    #f4fbfb;
+  color:#122a44;
+}
+/* ヘッダーは紺 */
+.top{background:#0f5c4a;border-bottom:1px solid rgba(233,207,143,.5)}
+.clinic{color:#ead79c}
+.top h1{color:#ffffff}
+.progress{margin-top:12px}
+.progress i{background:rgba(255,255,255,.22);border-radius:2px}
+.progress i.on{background:#e9cf8f}
+/* 本文 */
+.lead{color:#4a6076}
+.step,.result-card{background:#fff;border-color:#d9e8ea;box-shadow:0 24px 54px -40px rgba(18,42,68,.5)}
+.step h2,.result-card h2{color:#122a44}
+.step-no{background:#0f5c4a;color:#ead79c;border-radius:6px;font-family:"Shippori Mincho B1",serif}
+.step .hint{color:#7e95a6}
+.req{background:#e3f2ef;color:#0a4436}
+.chip{background:#fff;border-color:#d9e8ea;color:#16293f}
+.chip .box{border-color:#bcd6d4}
+.chip[aria-pressed="true"]{background:#e3f2ef;border-color:#0f5c4a}
+.chip[aria-pressed="true"] .box{background:#0f5c4a;border-color:#0f5c4a}
+textarea{background:#fbfefe;border-color:#d9e8ea}
+textarea:focus{border-color:#0f5c4a;box-shadow:0 0 0 4px rgba(15,92,74,.12)}
+.confirm{background:#e9f4f1;color:#2d5149}
+.confirm input{border-color:#bcd6d4}
+.demo-bar{background:#f7f1e0;border-color:#e2d3a5;color:#6b5a26}
+.cta{background:#0f5c4a;color:#fff;box-shadow:0 16px 30px -18px rgba(10,68,54,.85)}
+.cta .spark{stroke:#e9cf8f}
+.cta.secondary{background:#fff;color:#0f5c4a;border-color:#cfe3de}
+.h1-star{fill:#e3c468}
+.result-card h2 .dot{background:#c9a227;border-radius:1px;transform:rotate(45deg)}
+/* フッターは紺の帯 */
+footer{
+  background:#e3f2ef;color:#40655b;border:1px solid #cfe3de;border-radius:16px;
+  padding:24px 20px;margin:22px 0 4px;text-align:center;
+}
+footer b{color:#0a4436}
+.foot-stars svg{fill:#c9a227;opacity:.8}
+/* ===== E: 水色多め（Dの派生） ===== */
+body{
+  background:
+    radial-gradient(780px 430px at 108% -8%, #cfebf9 0%, rgba(207,235,249,0) 60%),
+    radial-gradient(740px 470px at -10% 10%, #e0f4fe 0%, rgba(224,244,254,0) 60%),
+    radial-gradient(720px 520px at 50% 108%, #d5effb 0%, rgba(213,239,251,0) 60%),
+    #eaf7fd;
+}
+.lead{color:#3c6178}
+.step .hint{color:#6f8ea3}
+.step,.result-card{
+  background:linear-gradient(180deg,#ffffff 0%,#f6fbff 100%);
+  border-color:#c9e3f4;
+  box-shadow:0 24px 54px -40px rgba(30,90,130,.45);
+}
+.chip{background:#fff;border-color:#cbe4f3}
+.chip .box{border-color:#a9cfe6}
+textarea{background:#fff;border-color:#c9e3f4}
+.confirm{background:#e4f3fb;color:#2b5570}
+.confirm input{border-color:#a9cfe6}
+.demo-bar{background:#e6f3fb;border-color:#bcdcee;color:#2a5a74}
+footer{background:#e2f2fb;border-color:#c9e3f4;color:#3f6478}
+footer b{color:#0a4436}
+</style>
+
+
+</head>
+<body>
+<script>
+/* ============================================================
+ *  設定 — ここだけ書き換えれば公開できます
+ * ============================================================ */
+const CONFIG = {
+  // Supabase Edge Function の URL
+  // 例: https://abcdefghijklmnop.supabase.co/functions/v1/generate-review
+  SUPABASE_FUNCTION_URL: "",
+
+  // Supabase の anon public key（service_role は絶対に入れない）
+  SUPABASE_ANON_KEY: "",
+
+  // 当院の Google 口コミ投稿ダイレクト URL
+  // place_id は既存ページで使っている値。変える場合は要確認。
+  GOOGLE_REVIEW_URL:
+    "https://search.google.com/local/writereview?placeid=ChIJvVQZZuAMIWARFor9LHxOpjk",
+
+  // true にすると API を呼ばず、端末内の簡易文だけで動作確認できます
+  DEMO_MODE: false,
+};
+/* ============================================================ */
+</script>
+
+<div class="app">
+
+  <header class="top">
+    <div class="inner">
+      <div class="clinic">いがり歯科・矯正歯科クリニック</div>
+      <h1>口コミ作成サポート<svg class="h1-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.2 8.8L23 12l-8.8 2.2L12 23l-2.2-8.8L1 12l8.8-2.2z"/></svg></h1>
+      <div class="progress" aria-hidden="true">
+        <i class="on" data-bar="1"></i><i data-bar="2"></i><i data-bar="3"></i>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <p class="lead">3つ選ぶだけで、Googleマップに投稿する口コミ文の下書きを作ります。<br>最後にご自身の言葉へ直していただいて構いません。</p>
+    <div id="demoBar" class="demo-bar" hidden></div>
+
+    <!-- ===== 入力 ===== -->
+    <section id="screenForm">
+      <div class="step" id="step1">
+        <div class="step-head">
+          <span class="step-no">1</span>
+          <h2>本日の受診内容<span class="req">必須</span></h2>
+        </div>
+        <p class="hint">あてはまるものを1つ選んでください</p>
+        <div class="chips" id="visitChips" role="group" aria-label="本日の受診内容">
+          <button type="button" class="chip" aria-pressed="false" data-value="定期検診・クリーニング">
+            <span class="box"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <span class="full">定期検診・クリーニング</span>
+          </button>
+          <button type="button" class="chip" aria-pressed="false" data-value="虫歯・歯周病・義歯等の一般治療">
+            <span class="box"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <span class="full">虫歯・歯周病・義歯等の一般治療</span>
+          </button>
+          <button type="button" class="chip" aria-pressed="false" data-value="詰め物・被せ物・ホワイトニング">
+            <span class="box"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <span class="full">詰め物・被せ物・ホワイトニング</span>
+          </button>
+          <button type="button" class="chip" aria-pressed="false" data-value="矯正">
+            <span class="box"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <span class="full">矯正</span>
+          </button>
+          <button type="button" class="chip" aria-pressed="false" data-value="治療のカウンセリング相談">
+            <span class="box"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <span class="full">治療のカウンセリング相談</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="step is-locked" id="step2">
+        <div class="step-head">
+          <span class="step-no">2</span>
+          <h2>良かった点<span class="req">必須</span></h2>
+        </div>
+        <p class="hint">いくつでも選べます（1つ以上）</p>
+        <div class="chips" id="tagChips" role="group" aria-label="良かった点">
+          <button type="button" class="chip" aria-pressed="false" data-value="説明がわかりやすかった">
+            <span class="box"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <span class="full">説明がわかりやすかった</span>
+          </button>
+          <button type="button" class="chip" aria-pressed="false" data-value="治療を安心して受けられた">
+            <span class="box"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <span class="full">治療を安心して受けられた</span>
+          </button>
+          <button type="button" class="chip" aria-pressed="false" data-value="待っている間、楽しめる環境だった">
+            <span class="box"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <span class="full">待っている間、楽しめる環境だった</span>
+          </button>
+          <button type="button" class="chip" aria-pressed="false" data-value="先生やスタッフが親切・優しかった">
+            <span class="box"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <span class="full">先生やスタッフが親切・優しかった</span>
+          </button>
+          <button type="button" class="chip" aria-pressed="false" data-value="予約制で待ち時間が少なくスムーズだった">
+            <span class="box"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <span class="full">予約制で待ち時間が少なくスムーズだった</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="step is-locked" id="step3">
+        <div class="step-head">
+          <span class="step-no">3</span>
+          <h2>その他のひとこと</h2>
+        </div>
+        <p class="hint">任意です。空欄のままでも作成できます</p>
+        <div class="field">
+          <textarea id="noteInput" maxlength="200" placeholder="例）子どもが怖がらずに通えました（任意）" aria-label="その他のひとこと"></textarea>
+          <div class="counter"><span id="noteCount">0</span> / 200</div>
+        </div>
+      </div>
+
+      <div class="cta-wrap">
+        <button type="button" class="cta" id="generateBtn">
+          <svg class="spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg>
+          口コミ文を作成する
+        </button>
+        <p class="micro">口コミは任意です。投稿しなくても診療内容に影響はありません。</p>
+      </div>
+    </section>
+
+    <!-- ===== 結果 ===== -->
+    <section id="screenResult" hidden>
+      <div class="result-card reveal">
+        <h2><span class="dot"></span>口コミ文の下書き</h2>
+        <p class="note">そのまま投稿せず、ご自身の言葉に直すことをおすすめします。自由に書き換えられます。</p>
+        <textarea id="reviewText" maxlength="400" aria-label="生成された口コミ文"></textarea>
+        <div class="counter"><span id="reviewCount">0</span> / 400</div>
+
+        <label class="confirm">
+          <input type="checkbox" id="confirmCheck">
+          <span>内容を確認しました。事実と違う点は自分で直し、口コミは自分の意思で投稿します。</span>
+        </label>
+
+        <div class="result-actions">
+          <button type="button" class="cta" id="copyBtn" disabled>
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>
+            コピーしてGoogle口コミへ
+          </button>
+          <button type="button" class="cta secondary" id="retryBtn">同じ内容で文章を作り直す</button>
+          <button type="button" class="cta secondary" id="backBtn">回答をやり直す</button>
+        </div>
+        <p class="micro" id="copyHint">ボタンを押すと文章をコピーし、当院のGoogle口コミ投稿画面が開きます。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot-stars" aria-hidden="true">
+      <span class="f1"><svg viewBox="0 0 24 24"><path d="M12 1l2.2 8.8L23 12l-8.8 2.2L12 23l-2.2-8.8L1 12l8.8-2.2z"/></svg></span>
+      <span class="f2"><svg viewBox="0 0 24 24"><path d="M12 1l2.2 8.8L23 12l-8.8 2.2L12 23l-2.2-8.8L1 12l8.8-2.2z"/></svg></span>
+    </div>
+    <b>いがり歯科・矯正歯科クリニック</b>
+    このページは口コミ作成の補助のみを目的としています。<br>
+    口コミの投稿は任意で、投稿内容によって診療をお断りすることはありません。
+  </footer>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  "use strict";
+
+  // ---------- refs ----------
+  const $ = (sel) => document.querySelector(sel);
+  const visitChips = $("#visitChips");
+  const tagChips = $("#tagChips");
+  const step1 = $("#step1");
+  const step2 = $("#step2");
+  const step3 = $("#step3");
+  const noteInput = $("#noteInput");
+  const noteCount = $("#noteCount");
+  const generateBtn = $("#generateBtn");
+  const screenForm = $("#screenForm");
+  const screenResult = $("#screenResult");
+  const reviewText = $("#reviewText");
+  const reviewCount = $("#reviewCount");
+  const confirmCheck = $("#confirmCheck");
+  const copyBtn = $("#copyBtn");
+  const retryBtn = $("#retryBtn");
+  const backBtn = $("#backBtn");
+  const copyHint = $("#copyHint");
+  const demoBar = $("#demoBar");
+  const toastEl = $("#toast");
+  const bars = document.querySelectorAll(".progress i");
+
+  // ---------- 状態 ----------
+  const state = {
+    visitType: "",
+    tags: [],
+    note: "",
+    review: "",
+    src: "direct",
+    demo: false,
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  const rawSrc = params.get("src") || "";
+  state.src = /^[A-Za-z0-9_-]{1,32}$/.test(rawSrc) ? rawSrc : "direct";
+
+  const apiReady =
+    !!CONFIG.SUPABASE_FUNCTION_URL && !!CONFIG.SUPABASE_ANON_KEY;
+  state.demo = CONFIG.DEMO_MODE || !apiReady;
+
+  if (state.demo) {
+    demoBar.hidden = false;
+    demoBar.textContent = CONFIG.DEMO_MODE
+      ? "デモモードで動作中です。AIには接続せず、端末内の簡易文を表示します。"
+      : "AI接続先が未設定のため、いまは端末内の簡易文を表示します（設定後は自動でAI生成に切り替わります）。";
+  }
+
+  // ---------- ユーティリティ ----------
+  let toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3600);
+  }
+
+  function scrollToEl(el, offset) {
+    const top = el.getBoundingClientRect().top + window.pageYOffset - (offset || 74);
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  }
+
+  function setProgress(n) {
+    bars.forEach((bar, i) => bar.classList.toggle("on", i < n));
+  }
+
+  function unlock(el) {
+    el.classList.remove("is-locked");
+    el.classList.add("reveal");
+  }
+
+  function lock(el) {
+    el.classList.add("is-locked");
+    el.classList.remove("reveal");
+  }
+
+  function setLoading(btn, loading, label) {
+    if (loading) {
+      btn.dataset.label = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML =
+        '<span class="spinner" aria-hidden="true"></span>' +
+        (label || "作成しています…");
+    } else {
+      if (btn.dataset.label) btn.innerHTML = btn.dataset.label;
+      btn.disabled = false;
+    }
+  }
+
+  // ---------- 選択チップ ----------
+  visitChips.addEventListener("click", (e) => {
+    const btn = e.target.closest(".chip");
+    if (!btn) return;
+    visitChips
+      .querySelectorAll(".chip")
+      .forEach((c) => c.setAttribute("aria-pressed", String(c === btn)));
+    state.visitType = btn.dataset.value;
+    unlock(step2);
+    setProgress(2);
+    setTimeout(() => scrollToEl(step2, 64), 180);
+  });
+
+  tagChips.addEventListener("click", (e) => {
+    const btn = e.target.closest(".chip");
+    if (!btn) return;
+    const on = btn.getAttribute("aria-pressed") !== "true";
+    btn.setAttribute("aria-pressed", String(on));
+    if (on) {
+      if (!state.tags.includes(btn.dataset.value)) state.tags.push(btn.dataset.value);
+    } else {
+      state.tags = state.tags.filter((t) => t !== btn.dataset.value);
+    }
+    if (state.tags.length > 0) {
+      unlock(step3);
+      setProgress(3);
+    } else {
+      lock(step3);
+      setProgress(state.visitType ? 2 : 1);
+    }
+  });
+
+  // ---------- 自由入力 ----------
+  noteInput.addEventListener("input", () => {
+    noteCount.textContent = String(noteInput.value.length);
+  });
+
+  // ---------- 端末内の簡易文（AI未接続時のフォールバック） ----------
+  const VISIT_SHORT = {
+    "定期検診・クリーニング": "定期検診",
+    "虫歯・歯周病・義歯等の一般治療": "治療",
+    "詰め物・被せ物・ホワイトニング": "詰め物の治療",
+    "矯正": "矯正治療",
+    "治療のカウンセリング相談": "カウンセリング",
+  };
+
+  const TAG_PHRASE = {
+    "説明がわかりやすかった": "説明がわかりやすく、納得して受けられました",
+    "治療を安心して受けられた": "治療を安心して受けることができました",
+    "待っている間、楽しめる環境だった": "待っている間も、楽しみながら過ごせました",
+    "先生やスタッフが親切・優しかった": "先生もスタッフの方も親切で、話しやすかったです",
+    "予約制で待ち時間が少なくスムーズだった": "予約制で待ち時間が少なく、スムーズに進みました",
+  };
+
+  const OPENERS = [
+    "本日は{visit}でお世話になりました。",
+    "今日は{visit}を受けました。",
+    "{visit}で来院し、お世話になりました。",
+  ];
+  const CLOSERS = [
+    "またお願いしたいと思います。",
+    "次回もよろしくお願いします。",
+    "これからも通いたいと思います。",
+  ];
+
+  function pick(arr, seed) {
+    return arr[seed % arr.length];
+  }
+
+  function composeFallback() {
+    const seed = Math.floor(Math.random() * 1000);
+    const visit = VISIT_SHORT[state.visitType] || "診療";
+    let text = pick(OPENERS, seed).replace("{visit}", visit);
+
+    const phrases = state.tags.map((t) => TAG_PHRASE[t]).filter(Boolean);
+    const note = state.note.replace(/[\r\n]+/g, " ").trim().replace(/[。\s]+$/, "");
+    const closer = pick(CLOSERS, seed + 1);
+
+    const build = (n) => {
+      let out = text + phrases.slice(0, n).join("。") + "。";
+      if (note && note.length <= 60) out += note + "。";
+      return out + closer;
+    };
+
+    // 選択された良かった点の範囲だけで、100〜150文字に収める
+    let out = build(Math.min(phrases.length, 3));
+    if (out.length > 160) out = build(Math.min(phrases.length, 2));
+    if (out.length > 160) out = text + closer;
+    return out.length > 160 ? out.slice(0, 150) + "。" : out;
+  }
+
+  // ---------- 生成 ----------
+  async function generate() {
+    if (!state.visitType) {
+      toast("受診内容を1つ選んでください");
+      scrollToEl(step1, 70);
+      return;
+    }
+    if (state.tags.length === 0) {
+      toast("良かった点を1つ以上選んでください");
+      scrollToEl(step2, 64);
+      return;
+    }
+
+    state.note = noteInput.value.trim().slice(0, 200);
+    setProgress(3);
+
+    if (state.demo) {
+      setLoading(generateBtn, true);
+      await new Promise((r) => setTimeout(r, 600));
+      state.review = composeFallback();
+      setLoading(generateBtn, false);
+      showResult();
+      return;
+    }
+
+    setLoading(generateBtn, true);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+
+    try {
+      const res = await fetch(CONFIG.SUPABASE_FUNCTION_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: CONFIG.SUPABASE_ANON_KEY,
+          Authorization: "Bearer " + CONFIG.SUPABASE_ANON_KEY,
+        },
+        body: JSON.stringify({
+          src: state.src,
+          visit_type: state.visitType,
+          tags: state.tags,
+          note: state.note,
+        }),
+        signal: controller.signal,
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok || !data.review) {
+        throw new Error(data.error || "generate_failed");
+      }
+      state.review = data.review;
+    } catch (err) {
+      // 生成に失敗しても患者様を止めない: 端末内の簡易文で続行
+      console.warn("generate failed:", err);
+      state.review = composeFallback();
+      toast("AIに接続できなかったため、簡易な文章を表示しています");
+    } finally {
+      clearTimeout(timer);
+      setLoading(generateBtn, false);
+    }
+
+    showResult();
+  }
+
+  function autosizeReview() {
+    reviewText.style.height = "auto";
+    reviewText.style.height = Math.min(reviewText.scrollHeight, 460) + "px";
+  }
+
+  function showResult() {
+    reviewText.value = state.review;
+    requestAnimationFrame(autosizeReview);
+    reviewCount.textContent = String(state.review.length);
+    confirmCheck.checked = false;
+    copyBtn.disabled = true;
+    copyHint.textContent =
+      "ボタンを押すと文章をコピーし、当院のGoogle口コミ投稿画面が開きます。";
+    const manual = document.getElementById("manualGo");
+    if (manual) manual.hidden = true;
+    screenForm.hidden = true;
+    screenResult.hidden = false;
+    setProgress(3);
+    window.scrollTo({ top: 0, behavior: "auto" });
+    setTimeout(() => reviewText.focus({ preventScroll: true }), 120);
+  }
+
+  function backToForm(reset) {
+    screenResult.hidden = true;
+    screenForm.hidden = false;
+    if (reset) {
+      state.visitType = "";
+      state.tags = [];
+      state.note = "";
+      noteInput.value = "";
+      noteCount.textContent = "0";
+      visitChips.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", "false"));
+      tagChips.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", "false"));
+      lock(step2);
+      lock(step3);
+      setProgress(1);
+      scrollToEl(step1, 70);
+    } else {
+      scrollToEl(step1, 70);
+    }
+  }
+
+  generateBtn.addEventListener("click", generate);
+  retryBtn.addEventListener("click", () => {
+    backToForm(false);
+    generate();
+  });
+  backBtn.addEventListener("click", () => backToForm(true));
+
+  reviewText.addEventListener("input", () => {
+    reviewCount.textContent = String(reviewText.value.length);
+    autosizeReview();
+  });
+
+  confirmCheck.addEventListener("change", () => {
+    copyBtn.disabled = !confirmCheck.checked || !reviewText.value.trim();
+  });
+
+  // ---------- コピー（iOS / LINE内ブラウザ対応） ----------
+  function legacyCopyTextarea(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText =
+      "position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (e) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function legacyCopyEditable(text) {
+    const div = document.createElement("div");
+    div.contentEditable = "true";
+    div.textContent = text;
+    div.style.cssText =
+      "position:fixed;top:0;left:0;width:1px;height:1px;overflow:hidden;opacity:0;font-size:16px";
+    document.body.appendChild(div);
+    const range = document.createRange();
+    range.selectNodeContents(div);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (e) {
+      ok = false;
+    }
+    sel.removeAllRanges();
+    document.body.removeChild(div);
+    return ok;
+  }
+
+  async function copyText(text) {
+    // 1) クリップボードAPI（タップ直後に開始する）
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        /* fallback へ */
+      }
+    }
+    // 2) execCommand + textarea
+    if (legacyCopyTextarea(text)) return true;
+    // 3) execCommand + contentEditable
+    return legacyCopyEditable(text);
+  }
+
+  copyBtn.addEventListener("click", async () => {
+    const text = reviewText.value.trim();
+    if (!text) {
+      toast("口コミ文が空です");
+      return;
+    }
+
+    const ok = await copyText(text);
+
+    if (!ok) {
+      // コピーできなかった場合は遷移せず、手動コピーを促す
+      reviewText.focus();
+      reviewText.setSelectionRange(0, reviewText.value.length);
+      copyHint.textContent =
+        "自動コピーができませんでした。文章を長押しして「コピー」を選んでから、下のボタンでGoogle画面へ進んでください。";
+      let manual = document.getElementById("manualGo");
+      if (!manual) {
+        manual = document.createElement("button");
+        manual.type = "button";
+        manual.id = "manualGo";
+        manual.className = "cta secondary";
+        manual.style.marginTop = "9px";
+        manual.textContent = "Googleの口コミ画面を開く";
+        copyBtn.parentNode.appendChild(manual);
+      }
+      manual.hidden = false;
+      manual.onclick = goToGoogle;
+      toast("文章を長押ししてコピーしてください");
+      return;
+    }
+
+    copyHint.textContent = "コピーしました。Googleの口コミ画面を開きます。";
+    toast("コピーしました");
+    setTimeout(goToGoogle, 450);
+  });
+
+  function goToGoogle() {
+    const url = CONFIG.GOOGLE_REVIEW_URL;
+    if (!/^https:\/\//.test(url)) {
+      toast("口コミページのURLが未設定です");
+      return;
+    }
+    window.location.href = url;
+  }
+
+  // 初期状態
+  setProgress(1);
+})();
+</script>
+</body>
+</html>
