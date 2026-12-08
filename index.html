@@ -152,6 +152,8 @@ textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba
 }
 .cta svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cta-wrap{padding:20px 0 4px}
+  .lead-note{margin:-4px 0 24px;font-size:15px;line-height:1.85;font-weight:700;letter-spacing:.01em;color:#0b3a2f;background:linear-gradient(180deg,#eaf8f2 0%,#e1f1e9 100%);border:1px solid #b9ded1;border-left:5px solid #c9a227;border-radius:0 12px 12px 0;padding:14px 16px;box-shadow:0 6px 16px -12px rgba(12,68,54,.45)}
+.lead-note::before{content:"";display:block;width:34px;height:3px;background:#c9a227;border-radius:2px;margin:0 0 9px}
 .micro{font-size:11.5px;color:var(--ink-faint);text-align:center;margin-top:10px;line-height:1.7}
 
 /* ---------- result ---------- */
@@ -346,6 +348,7 @@ const CONFIG = {
 
   <main>
     <p class="lead">3つ選ぶだけで、Googleマップに投稿する口コミ文の下書きを作ります。<br>最後にご自身の言葉へ直していただいて構いません。</p>
+    <p class="lead-note">いただいた声は、はげみになります。診療する私たちを元気にしてくれ、スタッフの増員にもつながります。</p>
     <div id="demoBar" class="demo-bar" hidden></div>
 
     <!-- ===== 入力 ===== -->
